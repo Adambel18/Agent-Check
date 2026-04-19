@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validation Report — Solana Wallet Reputation Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid #2d3748;
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    header h1 { font-size: 1.75rem; font-weight: 700; color: #f7fafc; }
+    header p { color: #a0aec0; font-size: 0.9rem; margin-top: 0.4rem; }
+
+    .verdict-banner {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: #1a2035;
+      border: 1px solid #f6ad55;
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .verdict-icon { font-size: 2.5rem; }
+    .verdict-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a0aec0; }
+    .verdict-text { font-size: 1.4rem; font-weight: 700; color: #f6ad55; }
+    .verdict-confidence { font-size: 0.85rem; color: #a0aec0; margin-top: 0.2rem; }
+
+    .scorecard {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    @media(max-width: 640px) { .scorecard { grid-template-columns: repeat(2, 1fr); } }
+    .score-cell {
+      background: #1a2035;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid #2d3748;
+    }
+    .score-cell .label { font-size: 0.72rem; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+    .score-cell .value { font-size: 1.5rem; font-weight: 700; }
+    .score-cell .sub { font-size: 0.75rem; color: #718096; margin-top: 0.25rem; }
+    .green { color: #68d391; }
+    .yellow { color: #f6ad55; }
+    .red { color: #fc8181; }
+
+    section { margin-bottom: 2rem; }
+    section h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      border-left: 3px solid #667eea;
+      padding-left: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: #1a2035;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .card h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .card p, .card li { font-size: 0.875rem; color: #a0aec0; }
+    .card ul { padding-left: 1.2rem; }
+    .card li { margin-bottom: 0.3rem; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-right: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tag-danger { background: #742a2a; color: #fc8181; }
+    .tag-warn { background: #744210; color: #f6ad55; }
+    .tag-ok { background: #1c4532; color: #68d391; }
+
+    .competitor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media(max-width: 540px) { .competitor-grid { grid-template-columns: 1fr; } }
+
+    .comp-card {
+      background: #1a2035;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+    }
+    .comp-card .name { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .comp-card .desc { font-size: 0.8rem; color: #718096; }
+    .comp-card .threat { font-size: 0.75rem; margin-top: 0.4rem; }
+
+    .steps { counter-reset: step; }
+    .step {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 1.6rem;
+      height: 1.6rem;
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.1rem;
+    }
+    .step-body h4 { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .step-body p { font-size: 0.82rem; color: #a0aec0; }
+
+    .pivot-box {
+      border: 1px solid #667eea;
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      background: #1a1f3a;
+    }
+    .pivot-box h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.6rem; color: #a78bfa; }
+    .pivot-option {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #2d3748;
+    }
+    .pivot-option:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .pivot-option h4 { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .pivot-option p { font-size: 0.82rem; color: #a0aec0; }
+    .pivot-rec { background: #2d3a5e; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.72rem; font-weight: 700; color: #a78bfa; display: inline-block; margin-right: 0.4rem; }
+
+    footer { text-align: center; font-size: 0.78rem; color: #4a5568; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #2d3748; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Solana Wallet Reputation Agent</h1>
+    <p>Validation Sprint · April 17, 2026 · Powered by Claude Code</p>
+  </header>
+
+  <!-- VERDICT BANNER -->
+  <div class="verdict-banner">
+    <div class="verdict-icon">⚠️</div>
+    <div>
+      <div class="verdict-label">Verdict</div>
+      <div class="verdict-text">CONDITIONAL GO — Pivot Required</div>
+      <div class="verdict-confidence">Confidence: 0.55 / 1.0 · Mixed signals, 1 more week of validation recommended before building</div>
+    </div>
+  </div>
+
+  <!-- SCORECARD -->
+  <div class="scorecard">
+    <div class="score-cell">
+      <div class="label">Demand</div>
+      <div class="value yellow">2/3</div>
+      <div class="sub">Moderate</div>
+    </div>
+    <div class="score-cell">
+      <div class="label">Feasibility</div>
+      <div class="value yellow">Hard / Solvable</div>
+      <div class="sub">Warning feature is tricky</div>
+    </div>
+    <div class="score-cell">
+      <div class="label">MVP Speed</div>
+      <div class="value yellow">3–4 wks</div>
+      <div class="sub">Scoring only = 2 wks</div>
+    </div>
+    <div class="score-cell">
+      <div class="label">Crypto-Necessary</div>
+      <div class="value green">Yes ✓</div>
+      <div class="sub">Data is on-chain</div>
+    </div>
+    <div class="score-cell">
+      <div class="label">Integration-First</div>
+      <div class="value green">Yes ✓</div>
+      <div class="sub">Helius + LLM, no custom program</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM DEFINITION -->
+  <section>
+    <h2>The Idea (Stress-Tested)</h2>
+    <div class="card">
+      <h3>What you described</h3>
+      <p>An AI agent that (1) analyzes a Solana wallet's transaction history, (2) scores it on on-chain behavior, and (3) warns you before you do something that hurts your reputation.</p>
+    </div>
+    <div class="card" style="border-color: #f6ad55;">
+      <h3>The core tension ⚠️</h3>
+      <p><strong style="color:#f6ad55;">"Reputation" is not one thing on Solana.</strong> Without defining which reputation metric matters, you'll build a solution for no one in particular:</p>
+      <ul style="margin-top:0.5rem;">
+        <li>On-chain credit score for undercollateralized loans (DeFi lending)</li>
+        <li>"Smart money" classification (Nansen-style trader label)</li>
+        <li>NFT allowlist / airdrop eligibility</li>
+        <li>AI agent trustworthiness (new — Solana Agent Registry, March 2026)</li>
+        <li>Anti-sybil score (DAO voting, grant access)</li>
+      </ul>
+      <p style="margin-top:0.6rem;">Each of these is a different product with a different user, different competitor, and different monetization model.</p>
+    </div>
+    <div class="card">
+      <h3>Crypto necessity check ✓</h3>
+      <p>Passes clearly. The data is irreversibly on-chain, the reputation is portable without a trusted intermediary, and the pre-transaction warning requires simulating against on-chain state. This is worse or impossible without a blockchain.</p>
+    </div>
+  </section>
+
+  <!-- DEMAND SIGNALS -->
+  <section>
+    <h2>Demand Signals</h2>
+    <div class="card" style="border-color:#68d391;">
+      <h3><span class="tag tag-ok">Strong</span> On-chain credit scoring is an active vertical</h3>
+      <p>CryptoCreditScore, Karma3 (EigenTrust), and Huma Finance are actively building undercollateralized lending gated by wallet behavior scores. The narrative "on-chain credit will bring trillions to DeFi" is mainstream in 2025–26. Real capital is chasing this.</p>
+    </div>
+    <div class="card" style="border-color:#68d391;">
+      <h3><span class="tag tag-ok">Strong</span> Solana Foundation exec: agents will drive 99% of on-chain transactions</h3>
+      <p>With the Solana Agent Registry live (March 2026), there is an active infrastructure need to score AI agent wallets before interacting with them. No clear consumer product has captured this yet.</p>
+    </div>
+    <div class="card" style="border-color:#f6ad55;">
+      <h3><span class="tag tag-warn">Moderate</span> Multiple articles, Twitter threads on on-chain reputation</h3>
+      <p>Outlook India, Blockchain Vest, 100MCrypto, and others published explainers on "on-chain reputation" in 2024–25. Interest is real but mostly editorial — fewer "this broke my workflow, where's the tool?" signals.</p>
+    </div>
+    <div class="card" style="border-color:#fc8181;">
+      <h3><span class="tag tag-danger">Weak</span> "Warn before you hurt your reputation" is unproven</h3>
+      <p>No evidence of users asking for pre-transaction reputation warnings specifically. The forward-looking / self-protective framing is novel — which is opportunity, but also unvalidated demand. Don't build this first.</p>
+    </div>
+  </section>
+
+  <!-- COMPETITION -->
+  <section>
+    <h2>Competitive Landscape</h2>
+    <p style="font-size:0.85rem;color:#718096;margin-bottom:1rem;">The compliance angle is crowded. The self-facing, AI-driven angle has space.</p>
+    <div class="competitor-grid">
+      <div class="comp-card">
+        <div class="name">Scorechain</div>
+        <div class="desc">Enterprise AML scoring across Solana + 20 chains. Wallet risk 0–100. Institutional clients.</div>
+        <div class="threat"><span class="tag tag-danger">High threat</span> if you go compliance-first</div>
+      </div>
+      <div class="comp-card">
+        <div class="name">MistTrack</div>
+        <div class="desc">AML tracing, 400M+ labeled wallets, 1,000+ entities. Free tier available.</div>
+        <div class="threat"><span class="tag tag-danger">High threat</span> for risk-checking other wallets</div>
+      </div>
+      <div class="comp-card">
+        <div class="name">Nansen</div>
+        <div class="desc">500M+ labeled wallets, smart money tracking, Solana analytics. Well-funded.</div>
+        <div class="threat"><span class="tag tag-danger">High threat</span> if you build a scoring dashboard</div>
+      </div>
+      <div class="comp-card">
+        <div class="name">FailSafe Radar</div>
+        <div class="desc">10+ intelligence sources, 95% detection rate, agentic decision engine.</div>
+        <div class="threat"><span class="tag tag-warn">Medium threat</span> moving toward pre-tx warnings</div>
+      </div>
+      <div class="comp-card">
+        <div class="name">Karma3 (EigenTrust)</div>
+        <div class="desc">Decentralized FICO score built on on-chain activity. Early stage.</div>
+        <div class="threat"><span class="tag tag-warn">Medium threat</span> for credit-score wedge</div>
+      </div>
+      <div class="comp-card">
+        <div class="name">Solana Agent Registry</div>
+        <div class="desc">On-chain identity + reputation + validation for AI agents. Foundation-built, March 2026.</div>
+        <div class="threat"><span class="tag tag-ok">Low threat</span> — infra, not a consumer product</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0.75rem;">
+      <h3>Gap in the market</h3>
+      <p>All current tools check OTHER wallets for risk. No clear product helps you actively manage and understand YOUR OWN reputation, or explains in plain language what on-chain actions hurt your standing and why. The self-facing + AI-explained angle is genuinely open.</p>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section>
+    <h2>Risk Map</h2>
+    <div class="card">
+      <h3><span class="tag tag-danger">High</span> Technical — Pre-transaction warning is hard</h3>
+      <p>Simulating a transaction and computing the delta to your reputation score requires (1) tx simulation via Solana's simulateTransaction, (2) a scoring model that's sensitive enough to detect marginal changes, and (3) low enough latency to be usable in a wallet UX. This is a 6–8 week engineering problem, not a 2-week MVP.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-danger">High</span> Market — "Reputation" is undefined without a canonical use case</h3>
+      <p>If you don't pick ONE reputation metric to optimize, you'll build a dashboard that scores wallets generically. Generic scores don't create urgency. Users act when there's a concrete outcome at stake (loan terms, allowlist access, agent safety).</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-warn">Medium</span> Competition — Well-funded players own the compliance lane</h3>
+      <p>Scorechain and MistTrack have years of data labeling and enterprise contracts. Do not compete on AML/compliance wallet scoring. That lane is closed.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-ok">Low</span> Regulatory — Informational risk scoring for self-use is safe</h3>
+      <p>Providing a user their own score is not a regulated financial activity. Only becomes an issue if you're making lending decisions or providing compliance certifications.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-ok">Low</span> Integration — Helius covers what you need</h3>
+      <p>Transaction history, account data, and tx simulation are all available via Helius free tier. No custom program required for the MVP. Build on top of existing infra.</p>
+    </div>
+  </section>
+
+  <!-- PIVOT OPTIONS -->
+  <section>
+    <h2>Sharpen the Wedge — Pivot Options</h2>
+    <div class="pivot-box">
+      <h3>The broad "wallet reputation agent" needs a sharper entry point. Three viable wedges:</h3>
+
+      <div class="pivot-option">
+        <h4><span class="pivot-rec">RECOMMENDED</span> Wedge A — AI Agent Wallet Scorer</h4>
+        <p>Given the Solana Agent Registry went live in March 2026 and AI agents now execute transactions autonomously, the question "should I trust this agent wallet with my funds?" is immediate and urgent. Build a scorer that evaluates agent wallets specifically: tx patterns, counterparty risk, treasury behavior. No clear winner. Timely. High fear-motivation.</p>
+      </div>
+
+      <div class="pivot-option">
+        <h4>Wedge B — DeFi Credit Score</h4>
+        <p>Help wallets qualify for better loan terms or undercollateralized borrowing by surfacing and improving their on-chain credit history. The use case has clear money at stake. Karma3 is early and not on Solana yet. Requires partnerships with lending protocols (Kamino, MarginFi) but monetization is cleaner.</p>
+      </div>
+
+      <div class="pivot-option">
+        <h4>Wedge C — Allowlist / Airdrop Eligibility Checker</h4>
+        <p>The simplest wedge. "Will my wallet qualify for this protocol's airdrop or allowlist?" Many projects gate by on-chain activity criteria. Fetch the criteria, score the wallet, tell the user what to do to qualify. Highest demand signal clarity, lowest technical complexity. Monetize via protocol partnerships or premium tier.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT STEPS -->
+  <section>
+    <h2>Next Steps (1 Week Sprint)</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Pick one wedge by Friday</h4>
+          <p>Don't build the broad vision. Choose Wedge A, B, or C. Write one sentence: "I'm building [X] for [user] so they can [outcome]." If you can't write that sentence, keep validating.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Talk to 5 target users this week</h4>
+          <p>For Wedge A: find 5 people who interact with Solana AI agents. Ask "How do you decide if an agent wallet is trustworthy?" For Wedge B: find 5 DeFi borrowers. Ask "Have you ever been denied a loan or offered worse terms because of your wallet history?" Listen for emotion, not politeness.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Build a 2-week scoring MVP (no warnings yet)</h4>
+          <p>Use Helius API for transaction history. Feed data to Claude claude-sonnet-4-6 for analysis. Output a score + natural-language explanation. Skip the pre-transaction warning — that's phase 2. Get something real users can interact with.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Check Solana Agent Registry for integration hooks</h4>
+          <p>The Agent Registry (live March 2026) has a Reputation Registry component. If building Wedge A, integrating with this gives you a distribution channel and legitimacy signal. Review the spec at solana.com/agent-registry.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Run /colosseum-copilot before building</h4>
+          <p>Check whether any hackathon team built a similar product in the last 12 months. If someone tried and failed, understand why. If someone won, understand how to differentiate.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD GUIDE -->
+  <section>
+    <h2>Integration-First Build Path</h2>
+    <div class="card">
+      <h3>No custom Solana program needed for MVP</h3>
+      <ul>
+        <li><strong>Helius API</strong> — getSignaturesForAddress, getTransaction, simulateTransaction</li>
+        <li><strong>Claude claude-sonnet-4-6 / claude-opus-4-7</strong> — NL scoring, explanation, recommendations</li>
+        <li><strong>Solana Agent Registry</strong> — (Wedge A) read reputation + validation fields</li>
+        <li><strong>Next.js + Wallet Adapter</strong> — connect wallet, request permission to read history</li>
+      </ul>
+      <p style="margin-top:0.6rem;">Write a custom program only if you need to write scores on-chain (for composability). For an MVP, off-chain is fine.</p>
+    </div>
+  </section>
+
+  <footer>
+    Generated by Claude Code · validate-idea skill · April 17, 2026
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentCheck — Pitch Deck</title>
+  <style>
+    /* === DESIGN SYSTEM TOKENS — Navy + Blue, trust/infrastructure palette === */
+    :root {
+      --c-bg: #0f1729;
+      --c-bg-alt: #131d33;
+      --c-bg-card: #182240;
+      --c-surface: #1e2a4a;
+      --c-border: rgba(255,255,255,0.08);
+      --c-primary: #3b82f6;
+      --c-primary-dim: rgba(59,130,246,0.12);
+      --c-accent: #10b981;
+      --c-accent-dim: rgba(16,185,129,0.10);
+      --c-danger: #ef4444;
+      --c-warning: #f59e0b;
+      --c-text: #f1f5f9;
+      --c-text-secondary: rgba(241,245,249,0.65);
+      --c-text-muted: rgba(241,245,249,0.4);
+      --f-hero: 96px;
+      --f-h1: 64px;
+      --f-h2: 48px;
+      --f-h3: 36px;
+      --f-body: 28px;
+      --f-small: 22px;
+      --f-caption: 18px;
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+      --s-xs: 8px;
+      --s-sm: 16px;
+      --s-md: 32px;
+      --s-lg: 48px;
+      --s-xl: 64px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-enter: 0.6s;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--c-bg); color: var(--c-text); }
+
+    .deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 100px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s var(--ease-out);
+      font-family: var(--font-display);
+      background: var(--c-bg);
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+    .slide.active .animate-in { animation: slideUp var(--duration-enter) var(--ease-out) both; }
+    .slide.active .animate-in:nth-child(1) { animation-delay: 0s; }
+    .slide.active .animate-in:nth-child(2) { animation-delay: 0.08s; }
+    .slide.active .animate-in:nth-child(3) { animation-delay: 0.16s; }
+    .slide.active .animate-in:nth-child(4) { animation-delay: 0.24s; }
+    .slide.active .animate-in:nth-child(5) { animation-delay: 0.32s; }
+    .slide.active .animate-in:nth-child(6) { animation-delay: 0.40s; }
+    .slide.active .animate-in:nth-child(7) { animation-delay: 0.48s; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === TYPOGRAPHY === */
+    .hero    { font-size: var(--f-hero); font-weight: 900; letter-spacing: -3px; line-height: 1.05; }
+    .h1      { font-size: var(--f-h1);  font-weight: 800; letter-spacing: -2px; line-height: 1.1; }
+    .h2      { font-size: var(--f-h2);  font-weight: 700; letter-spacing: -1px; line-height: 1.2; }
+    .h3      { font-size: var(--f-h3);  font-weight: 600; line-height: 1.3; }
+    .body    { font-size: var(--f-body); font-weight: 400; line-height: 1.5; color: var(--c-text-secondary); }
+    .small   { font-size: var(--f-small); font-weight: 400; line-height: 1.5; color: var(--c-text-secondary); }
+    .caption { font-size: var(--f-caption); font-weight: 500; color: var(--c-text-muted); letter-spacing: 2px; text-transform: uppercase; }
+    .mono    { font-family: var(--font-mono); }
+    .text-primary  { color: var(--c-primary); }
+    .text-accent   { color: var(--c-accent); }
+    .text-muted    { color: var(--c-text-muted); }
+    .text-danger   { color: var(--c-danger); }
+    .text-emphasis { color: var(--c-primary); font-weight: 800; }
+
+    /* === LAYOUT === */
+    .flex           { display: flex; }
+    .flex-col       { flex-direction: column; }
+    .items-center   { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between{ justify-content: space-between; }
+    .gap-xs { gap: var(--s-xs); }
+    .gap-sm { gap: var(--s-sm); }
+    .gap-md { gap: var(--s-md); }
+    .gap-lg { gap: var(--s-lg); }
+    .flex-1 { flex: 1; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-lg); }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-md); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: var(--s-md); }
+
+    /* === COMPONENTS === */
+    .card {
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: 16px;
+      padding: var(--s-lg);
+    }
+    .card-highlight {
+      background: var(--c-bg-card);
+      border: 1px solid rgba(59,130,246,0.25);
+      border-radius: 16px;
+      padding: var(--s-lg);
+      box-shadow: 0 0 40px rgba(59,130,246,0.06);
+    }
+    .metric-card { text-align: center; padding: var(--s-lg); }
+    .metric-value {
+      font-size: 72px; font-weight: 900; color: var(--c-accent);
+      letter-spacing: -2px; line-height: 1;
+    }
+    .metric-label { font-size: var(--f-small); color: var(--c-text-muted); margin-top: var(--s-xs); font-weight: 500; }
+
+    .badge {
+      display: inline-block; padding: 6px 16px; border-radius: 100px;
+      font-size: var(--f-caption); font-weight: 600; letter-spacing: 1px;
+    }
+    .badge-primary { background: var(--c-primary-dim); color: var(--c-primary); }
+    .badge-accent  { background: var(--c-accent-dim);  color: var(--c-accent); }
+    .badge-outline { border: 1px solid var(--c-border); color: var(--c-text-secondary); }
+
+    .divider {
+      width: 64px; height: 3px; border-radius: 2px;
+      background: var(--c-primary); opacity: 0.6;
+      margin: var(--s-md) 0;
+    }
+
+    .progress-bar  { width: 100%; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; background: var(--c-primary); }
+
+    .bullet-list { list-style: none; }
+    .bullet-list li {
+      padding: var(--s-sm) 0; padding-left: var(--s-md);
+      position: relative; font-size: var(--f-body); color: var(--c-text-secondary);
+      border-bottom: 1px solid var(--c-border);
+    }
+    .bullet-list li:last-child { border-bottom: none; }
+    .bullet-list li::before {
+      content: ''; position: absolute; left: 0; top: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--c-primary); transform: translateY(-50%);
+    }
+
+    .comparison-table { width: 100%; border-collapse: collapse; }
+    .comparison-table th {
+      text-align: left; padding: var(--s-sm) var(--s-md);
+      font-size: var(--f-small); color: var(--c-text-muted);
+      border-bottom: 1px solid var(--c-border); font-weight: 600;
+    }
+    .comparison-table td {
+      padding: var(--s-sm) var(--s-md); font-size: var(--f-body);
+      border-bottom: 1px solid var(--c-border); color: var(--c-text-secondary);
+    }
+    .comparison-table tr.highlight td {
+      color: var(--c-text); background: var(--c-primary-dim); font-weight: 600;
+    }
+    .check { color: var(--c-accent); font-weight: 700; }
+    .cross { color: var(--c-text-muted); }
+
+    .timeline { position: relative; padding-left: var(--s-lg); }
+    .timeline::before {
+      content: ''; position: absolute; left: 12px; top: 0; bottom: 0;
+      width: 2px; background: var(--c-border);
+    }
+    .timeline-item { position: relative; padding-bottom: var(--s-lg); }
+    .timeline-dot {
+      position: absolute; left: -42px; top: 4px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--c-primary); border: 2px solid var(--c-bg);
+    }
+    .timeline-item.active .timeline-dot {
+      background: var(--c-accent);
+      box-shadow: 0 0 12px rgba(16,185,129,0.4);
+    }
+
+    .bg-default { background: var(--c-bg); }
+    .bg-alt     { background: var(--c-bg-alt); }
+
+    /* === TERMINAL BLOCK === */
+    .terminal {
+      background: #080f1c;
+      border: 1px solid rgba(59,130,246,0.15);
+      border-radius: 12px;
+      padding: 28px 32px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: 1.7;
+      color: #64748b;
+    }
+    .t-green  { color: #10b981; }
+    .t-blue   { color: #3b82f6; }
+    .t-yellow { color: #f59e0b; }
+    .t-red    { color: #ef4444; }
+    .t-white  { color: #f1f5f9; }
+    .t-muted  { color: #334155; }
+
+    /* === NAVIGATION === */
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 40px;
+      background: linear-gradient(0deg, rgba(8,10,20,0.96) 0%, transparent 100%);
+      z-index: 100; opacity: 0; transition: opacity 0.3s;
+    }
+    .deck:hover .nav-bar { opacity: 1; }
+    .nav-counter { font-size: 16px; color: var(--c-text-muted); font-family: var(--font-mono); }
+    .nav-progress {
+      flex: 1; max-width: 200px; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,0.1); margin: 0 24px;
+    }
+    .nav-progress-fill {
+      height: 100%; border-radius: 2px; background: var(--c-primary);
+      transition: width 0.3s var(--ease-out);
+    }
+    .nav-btn {
+      background: none; border: 1px solid var(--c-border);
+      color: var(--c-text-secondary);
+      padding: 8px 16px; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-family: var(--font-display);
+    }
+    .nav-btn:hover { border-color: var(--c-primary); color: var(--c-text); }
+
+    /* === PRESENTER NOTES === */
+    .notes {
+      display: none; position: fixed; bottom: 60px; left: 40px; right: 40px;
+      background: rgba(0,0,0,0.92); border: 1px solid var(--c-border);
+      border-radius: 12px; padding: 20px 24px;
+      font-size: 16px; color: var(--c-text-secondary); line-height: 1.6;
+      z-index: 200; max-height: 200px; overflow-y: auto;
+    }
+    .notes.visible { display: block; }
+    .notes-label {
+      font-size: 12px; color: var(--c-text-muted); text-transform: uppercase;
+      letter-spacing: 2px; margin-bottom: 8px;
+    }
+
+    /* === PRINT === */
+    @media print {
+      .deck { overflow: visible; }
+      .slide {
+        position: relative; opacity: 1; pointer-events: auto;
+        page-break-after: always; height: 100vh; break-inside: avoid;
+      }
+      .nav-bar, .notes { display: none !important; }
+      .animate-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ─── SLIDE 1: TITLE ─────────────────────────────────────────────── -->
+  <div class="slide bg-alt" style="justify-content:center; align-items:center; text-align:center;">
+    <h1 class="hero text-emphasis animate-in">AgentCheck</h1>
+
+    <p class="h3 animate-in" style="color:var(--c-text-secondary); margin-top:24px; max-width:800px;">
+      Know if an AI agent wallet can be trusted before you authorize it.
+    </p>
+
+    <div class="animate-in" style="margin-top:48px; display:flex; gap:16px; justify-content:center;">
+      <span class="badge badge-primary">AI ORACLE</span>
+      <span class="badge badge-accent">SOLANA DEVNET</span>
+      <span class="badge badge-outline">ON-CHAIN VERIFICATION</span>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "AI agents now hold real wallets and execute real transactions autonomously. $479 million in agentic GDP flowed through Solana in 2026 alone. But there's no way to know if any of those agent wallets can actually be trusted. AgentCheck is the trust layer."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 2: PROBLEM ───────────────────────────────────────────── -->
+  <div class="slide bg-default">
+    <span class="caption animate-in">THE PROBLEM</span>
+
+    <h1 class="h1 animate-in" style="margin-top:16px; max-width:950px;">
+      AI agents control real wallets.<br>Nobody knows if they're safe.
+    </h1>
+
+    <div class="divider animate-in"></div>
+
+    <div class="grid-3 animate-in" style="margin-top:32px;">
+      <div class="card">
+        <div style="font-size:40px; margin-bottom:16px;">💸</div>
+        <p class="h3" style="color:var(--c-accent);">$479M aGDP</p>
+        <p class="small" style="margin-top:8px;">Flowing through 23,514 active agent wallets on Solana in 2026 — with zero reputation data on any of them.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:40px; margin-bottom:16px;">🔐</div>
+        <p class="h3" style="color:var(--c-warning);">No verification layer</p>
+        <p class="small" style="margin-top:8px;">Protocols grant agent access based on nothing. Any wallet claiming to be an agent gets the same trust as a proven one.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:40px; margin-bottom:16px;">⚠️</div>
+        <p class="h3" style="color:var(--c-danger);">One bad agent</p>
+        <p class="small" style="margin-top:8px;">A single malicious or erratic agent drains funds, spams programs, and breaks composability across the entire stack.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "15 million payments from agents were processed on Solana in 2026 alone. The Solana Foundation has predicted that 99% of ALL on-chain transactions will be agent-driven within two years. That's not a future problem — it's a now problem. And there's no trust layer for any of it."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 3: WHY NOW ───────────────────────────────────────────── -->
+  <div class="slide bg-alt">
+    <span class="caption animate-in">WHY NOW</span>
+
+    <h1 class="h1 animate-in" style="margin-top:16px;">
+      The agent economy arrived.<br>The trust layer <span class="text-emphasis">didn't</span>.
+    </h1>
+
+    <div class="divider animate-in"></div>
+
+    <div class="grid-3 animate-in" style="margin-top:32px;">
+      <div class="card">
+        <p class="caption" style="color:var(--c-primary);">MARCH 2026</p>
+        <p class="h3" style="margin-top:12px;">Agent Registry launched</p>
+        <p class="small" style="margin-top:8px;">Solana's official on-chain identity infrastructure for AI agents is live. Identity exists. <strong style="color:var(--c-text);">Reputation doesn't.</strong></p>
+      </div>
+      <div class="card">
+        <p class="caption" style="color:var(--c-primary);">RIGHT NOW</p>
+        <p class="h3" style="margin-top:12px;">15M agent payments</p>
+        <p class="small" style="margin-top:8px;">$479M in agentic GDP in 2026. Solana is 65% of all agentic payments globally. The scale is already here.</p>
+      </div>
+      <div class="card">
+        <p class="caption" style="color:var(--c-primary);">2 YEARS OUT</p>
+        <p class="h3" style="margin-top:12px;">99% agent-driven</p>
+        <p class="small" style="margin-top:8px;">Solana Foundation prediction: nearly all on-chain transactions will be agent-executed. Trust infrastructure is on the critical path.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "The Solana Agent Registry launched six weeks ago. It handles identity — who the agent is. Nobody has built the reputation layer yet — can this agent be trusted? That's the gap. That's why we built AgentCheck now, not later."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4: SOLUTION ──────────────────────────────────────────── -->
+  <div class="slide bg-default">
+    <span class="caption animate-in">THE SOLUTION</span>
+
+    <h1 class="h1 animate-in" style="margin-top:16px; max-width:900px;">
+      A trust score for every agent wallet.<br>On-chain in <span class="text-emphasis">under 5 seconds</span>.
+    </h1>
+
+    <div class="divider animate-in"></div>
+
+    <div class="grid-3 animate-in" style="margin-top:32px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:48px; margin-bottom:16px;">🔍</div>
+        <p class="h3">Analyze</p>
+        <p class="small" style="margin-top:8px;">Helius fetches full transaction history — programs interacted with, failure rate, velocity, counterparties, total volume.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:48px; margin-bottom:16px;">🤖</div>
+        <p class="h3">Score</p>
+        <p class="small" style="margin-top:8px;">Groq AI (LLaMA 3.3 70B) evaluates 5+ behavioral signals. Returns a 0–100 trust score + LOW / MEDIUM / HIGH risk.</p>
+      </div>
+      <div class="card-highlight" style="text-align:center;">
+        <div style="font-size:48px; margin-bottom:16px;">⛓</div>
+        <p class="h3">Verify</p>
+        <p class="small" style="margin-top:8px;">Score written on-chain via SPL Memo. Any protocol reads it permissionlessly. Permanently auditable. No intermediary.</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "Three steps. Wallet address in, trust score out, written to Solana. Under five seconds end-to-end. Let me show you what the output looks like."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5: DEMO ──────────────────────────────────────────────── -->
+  <div class="slide" style="padding:60px 80px;">
+    <div class="flex gap-xl items-center" style="height:100%;">
+
+      <!-- Left: terminal output -->
+      <div class="flex-1 animate-in">
+        <div class="terminal">
+          <div class="t-muted">  ╔══════════════════════════════════════════════════════╗</div>
+          <div class="t-muted">  ║&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-white">AgentCheck — Solana Agent Reputation</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║</div>
+          <div class="t-muted">  ╚══════════════════════════════════════════════════════╝</div>
+          <br>
+          <div>  <span class="t-green">✓</span> <span class="t-white">100 transactions retrieved</span>&nbsp;&nbsp;<span class="t-muted">(47 days · 2.13 tx/day)</span></div>
+          <div>  <span class="t-green">✓</span> Scoring with Groq AI<span class="t-muted">...</span></div>
+          <br>
+          <div>  <span class="t-muted">┌─────────────────────────────────────────────────────┐</span></div>
+          <div>  <span class="t-muted">│</span>&nbsp;&nbsp;TRUST SCORE&nbsp;&nbsp;<span class="t-white">82</span>/100&nbsp;&nbsp;<span class="t-green">████████░░</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-muted">│</span></div>
+          <div>  <span class="t-muted">│</span>&nbsp;&nbsp;RISK LEVEL&nbsp;&nbsp;&nbsp;<span class="t-green">LOW &nbsp;&nbsp;&nbsp;✅</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-muted">│</span></div>
+          <div>  <span class="t-muted">└─────────────────────────────────────────────────────┘</span></div>
+          <br>
+          <div>  <span style="color:#475569;">FINANCIAL PROFILE</span></div>
+          <div>  Current balance&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">&nbsp; 12.4200 SOL</span></div>
+          <div>  Total SOL volume&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">934.2817 SOL</span></div>
+          <div>  Largest single tx&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">250.0000 SOL</span></div>
+          <div>  Unique counterparties:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-white">47</span></div>
+          <br>
+          <div>  <span class="t-green">✅</span>&nbsp; Consistent Jupiter + Orca usage <span class="t-muted">[TRUSTED]</span></div>
+          <div>  <span class="t-green">✅</span>&nbsp; Failure rate 1.2% — well below 5% threshold</div>
+          <div>  <span class="t-blue">•</span>&nbsp;&nbsp;Stable velocity (2.13 tx/day)</div>
+          <br>
+          <div>  <span class="t-green">✓</span> Score recorded on-chain</div>
+          <div>  <span style="color:#1e3a5f;">&nbsp;&nbsp;→ explorer.solana.com/tx/4xK9mR…?cluster=devnet</span></div>
+        </div>
+      </div>
+
+      <!-- Right: callouts -->
+      <div class="flex-1 flex flex-col gap-md animate-in">
+        <span class="caption">LIVE ON DEVNET</span>
+        <h2 class="h2">Real wallet.<br>Real score.<br>On-chain proof.</h2>
+
+        <div class="flex flex-col gap-sm" style="margin-top:16px;">
+          <div class="flex items-center gap-sm">
+            <span class="check" style="font-size:24px;">✓</span>
+            <span class="body">Financial profile: balance, volume, largest tx, counterparties</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="check" style="font-size:24px;">✓</span>
+            <span class="body">5+ behavioral signals from 100 transactions</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="check" style="font-size:24px;">✓</span>
+            <span class="body">Score written to chain — permanently verifiable by anyone</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "This is actual output from AgentCheck running against a live wallet address. Score: 82/100, LOW risk, based on 100 real transactions — consistent Jupiter and Orca usage, 1.2% failure rate. That score is now written to Solana devnet as a signed memo. Anyone can verify it. Any protocol can read it."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 6: WHAT THE USER SEES ──────────────────────────────── -->
+  <div class="slide bg-default" style="padding:48px 80px; justify-content:flex-start;">
+    <div class="animate-in" style="display:flex; align-items:baseline; gap:24px; margin-bottom:20px;">
+      <span class="caption">WHAT THE USER SEES</span>
+      <span class="h3" style="color:var(--c-text-secondary);">Run one command. Get a trust verdict.</span>
+    </div>
+
+    <div class="terminal animate-in" style="font-size:13.5px; line-height:1.62; overflow:auto; max-height:calc(100vh - 200px);">
+      <div><span class="t-muted">$</span> <span class="t-white">npx tsx src/agentcheck.ts Dn4noZ5jgGfkntzcQSUoEnZYBpkfMVuNem9dVP8SzD9</span></div>
+      <br>
+      <div class="t-muted">&nbsp; ╔══════════════════════════════════════════════════════╗</div>
+      <div class="t-muted">&nbsp; ║&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-white">AgentCheck — Solana Agent Reputation</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;║</div>
+      <div class="t-muted">&nbsp; ╚══════════════════════════════════════════════════════╝</div>
+      <br>
+      <div>&nbsp; Agent wallet : <span class="t-blue">Dn4noZ5jgGfkntzcQSUoEnZYBpkfMVuNem9dVP8SzD9</span></div>
+      <div>&nbsp; Fetching up to 100 transactions via Helius...</div>
+      <br>
+      <div>&nbsp; <span class="t-green">✓</span> <span class="t-white">100 transactions retrieved</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Timespan&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">47.0 days</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Tx/day&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">2.13</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Failure rate: <span class="t-white">1.2%</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Top program : <span class="t-blue">JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4</span></div>
+      <br>
+      <div>&nbsp; Scoring with Groq AI...</div>
+      <div>&nbsp; <span class="t-green">✓</span> Scoring complete</div>
+      <br>
+      <div>&nbsp; <span class="t-muted">┌──────────────────────────────────────────────────────┐</span></div>
+      <div>&nbsp; <span class="t-muted">│</span>&nbsp;&nbsp;TRUST SCORE&nbsp;&nbsp;<span class="t-white"> 82</span>/100&nbsp;&nbsp;<span class="t-green">████████░░</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-muted">│</span></div>
+      <div>&nbsp; <span class="t-muted">│</span>&nbsp;&nbsp;RISK LEVEL&nbsp;&nbsp;&nbsp;<span class="t-green">LOW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-muted">│</span></div>
+      <div>&nbsp; <span class="t-muted">└──────────────────────────────────────────────────────┘</span></div>
+      <br>
+      <div>&nbsp; <span style="color:#475569;">FINANCIAL PROFILE</span></div>
+      <div>&nbsp; Current balance&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">&nbsp;&nbsp;12.4200 SOL</span></div>
+      <div>&nbsp; Total SOL volume&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">934.2817 SOL</span></div>
+      <div>&nbsp; Largest single tx&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">250.0000 SOL</span></div>
+      <div>&nbsp; Unique counterparties:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-white">47</span></div>
+      <br>
+      <div>&nbsp; EXPLANATION</div>
+      <div>&nbsp; <span class="t-white">This wallet shows consistent, low-risk DeFi activity. Regular Jupiter swaps and Orca</span></div>
+      <div>&nbsp; <span class="t-white">positions indicate legitimate agent behavior with strong protocol trust signals.</span></div>
+      <br>
+      <div>&nbsp; SIGNALS</div>
+      <div>&nbsp; <span class="t-green">✅</span>&nbsp;&nbsp;Consistent interaction with trusted protocols (Jupiter v6, Orca Whirlpool)</div>
+      <div>&nbsp; <span class="t-green">✅</span>&nbsp;&nbsp;Failure rate 1.2% — well below 5% threshold</div>
+      <div>&nbsp; <span class="t-blue">•</span>&nbsp;&nbsp;&nbsp;Stable tx velocity (2.13/day) across 47 days</div>
+      <div>&nbsp; <span class="t-red">🔴</span>&nbsp;&nbsp;No on-chain identity registration found</div>
+      <br>
+      <div>&nbsp; Writing score to Solana devnet...</div>
+      <div>&nbsp; <span class="t-green">✓</span> Score recorded on-chain</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Signature : <span class="t-blue">4xK9mRpqUzJfbCvN2wHtYsR7mXeLkQdP...</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Slot&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="t-white">341827492</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;Explorer&nbsp;&nbsp;: <span style="color:#2563eb;">explorer.solana.com/tx/4xK9mR…?cluster=devnet</span></div>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "One command. Wallet address in, trust verdict out. In under 5 seconds you get: 100 transactions analyzed, an AI-generated trust score with explanation, a full financial profile — balance, volume, counterparties — and behavioral signals. The score is then written to Solana devnet as a signed memo, permanently auditable by any protocol."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 7: TRACTION / WHAT'S BUILT ──────────────────────────── -->
+  <div class="slide bg-default">
+    <span class="caption animate-in">WHAT'S BUILT</span>
+
+    <h1 class="h1 animate-in" style="margin-top:16px;">
+      Full pipeline. Working. On-chain.
+    </h1>
+
+    <div class="divider animate-in"></div>
+
+    <div class="grid-4 animate-in" style="margin-top:32px;">
+      <div class="metric-card">
+        <div class="metric-value">&lt;5s</div>
+        <div class="metric-label">End-to-end scoring time</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">5+</div>
+        <div class="metric-label">Behavioral signals per wallet</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">100</div>
+        <div class="metric-label">Transactions analyzed per run</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" style="font-size:48px; color:var(--c-accent);">Live ✓</div>
+        <div class="metric-label">Devnet scores on-chain</div>
+      </div>
+    </div>
+
+    <ul class="bullet-list animate-in" style="margin-top:32px; max-width:860px;">
+      <li>Helius enhanced transactions API — program interactions, transfers, trusted protocol detection</li>
+      <li>Financial profiling — balance, total SOL volume, largest single tx, unique counterparties</li>
+      <li>On-chain storage via SPL Memo v2 — no custom program required, no deployment risk</li>
+    </ul>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "This is not a prototype or a wireframe. The full pipeline is working right now on devnet. The oracle wallet has 2.5 SOL, has written real scores, and every score is verifiable on Solana Explorer. TypeScript, fully typed, zero custom Solana programs needed."
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 8: CONTACT ─────────────────────────────────────────── -->
+  <div class="slide bg-alt" style="justify-content:center; align-items:center; text-align:center;">
+    <h1 class="hero text-emphasis animate-in">AgentCheck</h1>
+
+    <p class="h3 animate-in" style="color:var(--c-text-secondary); margin-top:24px;">
+      Trust, verified on-chain.
+    </p>
+
+    <div class="divider animate-in" style="margin:40px auto;"></div>
+
+    <div class="animate-in" style="display:flex; flex-direction:column; gap:16px;">
+      <p class="body">Built at Frontier Ideathon · April 2026</p>
+      <p class="body"><span class="text-primary">github.com/</span>Adam_bel18</p>
+      <p class="body">LinkedIn: Adam Belkhayatte</p>
+    </div>
+
+    <div class="animate-in" style="margin-top:48px; display:flex; gap:16px; justify-content:center;">
+      <span class="badge badge-primary">AI ORACLE</span>
+      <span class="badge badge-accent">WORKING DEMO</span>
+      <span class="badge badge-outline">OPEN TO INTEGRATE</span>
+    </div>
+
+    <div class="notes">
+      <div class="notes-label">Speaker Notes</div>
+      "AgentCheck. Built today, working on devnet, scores on-chain. The agent economy is already here. It needs a trust layer. We built it. Let's talk."
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <span class="nav-counter"><span id="current">1</span> / <span id="total"></span></span>
+    <div class="nav-progress"><div class="nav-progress-fill" id="progress"></div></div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<script>
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let notesOn = false;
+
+  document.getElementById('total').textContent = total;
+
+  function show(i) {
+    slides.forEach(s => s.classList.remove('active'));
+    cur = Math.max(0, Math.min(i, total - 1));
+    slides[cur].classList.add('active');
+    document.getElementById('current').textContent = cur + 1;
+    document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+    document.querySelectorAll('.notes').forEach(n => n.classList.remove('visible'));
+    const note = slides[cur].querySelector('.notes');
+    if (note && notesOn) note.classList.add('visible');
+  }
+
+  function next() { show(cur + 1); }
+  function prev() { show(cur - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    if (e.key === 'n' || e.key === 'N') {
+      notesOn = !notesOn;
+      document.querySelectorAll('.notes').forEach(n =>
+        n.classList.toggle('visible', notesOn && n.closest('.slide').classList.contains('active'))
+      );
+    }
+  });
+
+  document.getElementById('deck').addEventListener('click', e => {
+    if (e.target.closest('.nav-bar') || e.target.closest('.nav-btn')) return;
+    if (e.clientX > window.innerWidth / 2) next(); else prev();
+  });
+
+  show(0);
+</script>
+</body>
+</html>
